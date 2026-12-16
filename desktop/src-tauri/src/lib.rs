@@ -42,6 +42,7 @@ fn begin(state: &State<'_, OpState>) -> CancellationToken {
     token
 }
 
+/// Progress sink that forwards core progress to the UI as events.
 fn progress_sink(app: &AppHandle) -> FnProgress<impl Fn(u64, u64, &str) + Send + Sync> {
     let app = app.clone();
     FnProgress::new(move |done, total, message| {
@@ -611,6 +612,7 @@ fn cmd_inspect_pages(path: String) -> Result<Vec<PageMeta>, String> {
     Ok(out)
 }
 
+/// Clone a dictionary, dereferencing references and stream dicts.
 fn owned_dict(doc: &Document, obj: &Object) -> lopdf::Dictionary {
     match obj {
         Object::Dictionary(d) => d.clone(),
@@ -623,10 +625,12 @@ fn owned_dict(doc: &Document, obj: &Object) -> lopdf::Dictionary {
     }
 }
 
+/// The page's own dictionary, if it can be read.
 fn page_dict(doc: &Document, page_id: ObjectId) -> Option<lopdf::Dictionary> {
     doc.get_object(page_id).ok().map(|o| owned_dict(doc, o))
 }
 
+/// Page size in points from MediaBox, walking up inherited parents.
 fn page_size(doc: &Document, page_id: ObjectId) -> (f64, f64) {
     let mut current = Some(page_id);
     while let Some(id) = current {
@@ -659,6 +663,7 @@ fn page_size(doc: &Document, page_id: ObjectId) -> (f64, f64) {
     (612.0, 792.0)
 }
 
+/// The page's /Rotate value in degrees (0 when unset).
 fn page_rotation(doc: &Document, page_id: ObjectId) -> i64 {
     match page_dict(doc, page_id) {
         Some(dict) => match dict.get(b"Rotate") {

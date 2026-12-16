@@ -1,6 +1,7 @@
 //! drdoc — command-line front end for the DrDoc offline PDF engine.
 //!
-//! Commands: compress, merge, split, watermark, images-to-pdf.
+//! Commands: compress, merge, split, watermark, images-to-pdf, numbers,
+//! edit-text, redact, crop, metadata, fill-form, sign, rotate.
 //! All document work happens locally via drdoc-core; this binary only
 //! parses arguments, drives progress/cancellation, and formats results
 //! as text or JSON. Exit codes: 0 success, 1 operation failure,
@@ -12,9 +13,13 @@ use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use drdoc_core::{
-    CancellationToken, CompressionPreset, DrDocError, ImagesToPdfOptions, PageSize, ProgressSink,
-    WatermarkOptions, WatermarkPosition, burst_file, compress_file_with_password,
-    images_to_pdf_file, inspect, merge_files, split_file, watermark_file,
+    CancellationToken, CompressionPreset, DocumentMetadata, DrDocError, ImageStampOptions,
+    ImagesToPdfOptions, PageCrop, PageNumberPosition, PageNumbersOptions, PageSize, ProgressSink,
+    RedactionOptions, StampPosition, WatermarkOptions, WatermarkPosition,
+    add_image_stamp_file, add_page_numbers_file, burst_file, compress_file_with_password,
+    crop_file, fill_form_file, get_metadata, images_to_pdf_file, inspect, load_document,
+    merge_files, metadata_file, page_count, parse_page_ranges, redact_text_file,
+    replace_text_file, rotate_file, split_file, watermark_file,
 };
 
 // --- Argument definitions --------------------------------------------------
@@ -47,6 +52,24 @@ enum Commands {
     /// Convert PNG/JPEG/WEBP images into a multi-page PDF.
     #[command(name = "images-to-pdf")]
     ImagesToPdf(ImagesArgs),
+    /// Stamp page numbers onto pages.
+    Numbers(NumbersArgs),
+    /// Find and replace existing text.
+    #[command(name = "edit-text")]
+    EditText(EditTextArgs),
+    /// Permanently remove matching text.
+    Redact(RedactArgs),
+    /// Trim page edges with a crop box.
+    Crop(CropArgs),
+    /// Read or set document metadata (title, author, and more).
+    Metadata(MetadataArgs),
+    /// Fill interactive form fields from NAME=VALUE pairs.
+    #[command(name = "fill-form")]
+    FillForm(FillFormArgs),
+    /// Place a signature image (PNG) onto pages.
+    Sign(SignArgs),
+    /// Rotate pages by a multiple of 90 degrees.
+    Rotate(RotateArgs),
 }
 
 #[derive(Debug, Clone, Copy, Default, ValueEnum)]
@@ -196,6 +219,210 @@ struct ImagesArgs {
     margin: f64,
 }
 
+#[derive(Debug, Clone, Copy, Default, ValueEnum)]
+enum PageNumPosArg {
+    #[default]
+    #[value(name = "bottom-center")]
+    BottomCenter,
+    #[value(name = "bottom-right")]
+    BottomRight,
+    #[value(name = "top-center")]
+    TopCenter,
+}
+
+impl From<PageNumPosArg> for PageNumberPosition {
+    fn from(value: PageNumPosArg) -> Self {
+        match value {
+            PageNumPosArg::BottomCenter => Self::BottomCenter,
+            PageNumPosArg::BottomRight => Self::BottomRight,
+            PageNumPosArg::TopCenter => Self::TopCenter,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, ValueEnum)]
+enum StampPosArg {
+    #[default]
+    #[value(name = "bottom-right")]
+    BottomRight,
+    #[value(name = "bottom-left")]
+    BottomLeft,
+    #[value(name = "top-right")]
+    TopRight,
+    #[value(name = "top-left")]
+    TopLeft,
+    #[value(name = "center")]
+    Center,
+}
+
+impl From<StampPosArg> for StampPosition {
+    fn from(value: StampPosArg) -> Self {
+        match value {
+            StampPosArg::BottomRight => Self::BottomRight,
+            StampPosArg::BottomLeft => Self::BottomLeft,
+            StampPosArg::TopRight => Self::TopRight,
+            StampPosArg::TopLeft => Self::TopLeft,
+            StampPosArg::Center => Self::Center,
+        }
+    }
+}
+
+#[derive(Debug, Args)]
+struct NumbersArgs {
+    /// PDF to stamp.
+    input: PathBuf,
+    /// Output PDF path (default: <name>-numbered.pdf).
+    #[arg(short, long, value_name = "OUTPUT")]
+    output: Option<PathBuf>,
+    /// Format containing {page} and optionally {pages}.
+    #[arg(long, default_value = "{page}")]
+    format: String,
+    /// Where the numbers go.
+    #[arg(long, value_enum, default_value_t = PageNumPosArg::BottomCenter)]
+    position: PageNumPosArg,
+    /// Number shown on the first page.
+    #[arg(long = "start-at", default_value_t = 1)]
+    start_at: u32,
+    /// Font size in points.
+    #[arg(long = "font-size", default_value_t = 11.0)]
+    font_size: f64,
+    /// Only number these pages, e.g. "1-3,5" (default: all pages).
+    #[arg(long, value_name = "PAGES")]
+    pages: Option<String>,
+}
+
+#[derive(Debug, Args)]
+struct EditTextArgs {
+    /// PDF to edit.
+    input: PathBuf,
+    /// Output PDF path (default: <name>-edited-text.pdf).
+    #[arg(short, long, value_name = "OUTPUT")]
+    output: Option<PathBuf>,
+    /// Text to find.
+    #[arg(long = "find", required = true)]
+    find_text: String,
+    /// Replacement text (may be empty to delete).
+    #[arg(long = "replace", required = true)]
+    replacement: String,
+    /// Only edit these pages, e.g. "1-3,5" (default: all pages).
+    #[arg(long, value_name = "PAGES")]
+    pages: Option<String>,
+}
+
+#[derive(Debug, Args)]
+struct RedactArgs {
+    /// PDF to redact.
+    input: PathBuf,
+    /// Output PDF path (default: <name>-redacted.pdf).
+    #[arg(short, long, value_name = "OUTPUT")]
+    output: Option<PathBuf>,
+    /// Exact text to remove permanently.
+    #[arg(short, long = "text", required = true)]
+    text: String,
+    /// Only redact these pages, e.g. "1-3,5" (default: all pages).
+    #[arg(long, value_name = "PAGES")]
+    pages: Option<String>,
+}
+
+#[derive(Debug, Args)]
+struct CropArgs {
+    /// PDF to crop.
+    input: PathBuf,
+    /// Output PDF path (default: <name>-cropped.pdf).
+    #[arg(short, long, value_name = "OUTPUT")]
+    output: Option<PathBuf>,
+    /// Only crop these pages, e.g. "1-3,5" (default: all pages).
+    #[arg(long, value_name = "PAGES")]
+    pages: Option<String>,
+    /// Trim from the left edge, in points.
+    #[arg(long, default_value_t = 0.0)]
+    left: f64,
+    /// Trim from the bottom edge, in points.
+    #[arg(long, default_value_t = 0.0)]
+    bottom: f64,
+    /// Trim from the right edge, in points.
+    #[arg(long, default_value_t = 0.0)]
+    right: f64,
+    /// Trim from the top edge, in points.
+    #[arg(long, default_value_t = 0.0)]
+    top: f64,
+}
+
+#[derive(Debug, Args)]
+struct MetadataArgs {
+    /// PDF to read (or update, when a field option is given).
+    input: PathBuf,
+    /// Output PDF path when setting fields (default: <name>-edited.pdf).
+    #[arg(short, long, value_name = "OUTPUT")]
+    output: Option<PathBuf>,
+    /// New title (empty string clears it).
+    #[arg(long)]
+    title: Option<String>,
+    /// New author.
+    #[arg(long)]
+    author: Option<String>,
+    /// New subject.
+    #[arg(long)]
+    subject: Option<String>,
+    /// New keywords.
+    #[arg(long)]
+    keywords: Option<String>,
+    /// New creator.
+    #[arg(long)]
+    creator: Option<String>,
+    /// New producer.
+    #[arg(long)]
+    producer: Option<String>,
+}
+
+#[derive(Debug, Args)]
+struct FillFormArgs {
+    /// PDF form to fill.
+    input: PathBuf,
+    /// Output PDF path (default: <name>-filled.pdf).
+    #[arg(short, long, value_name = "OUTPUT")]
+    output: Option<PathBuf>,
+    /// One field assignment, as NAME=VALUE. Repeat for each field.
+    #[arg(long = "field", required = true, value_name = "NAME=VALUE")]
+    fields: Vec<String>,
+}
+
+#[derive(Debug, Args)]
+struct SignArgs {
+    /// PDF to sign.
+    input: PathBuf,
+    /// Output PDF path (default: <name>-signed.pdf).
+    #[arg(short, long, value_name = "OUTPUT")]
+    output: Option<PathBuf>,
+    /// Signature image file (PNG with transparency works best).
+    #[arg(long = "signature", required = true, value_name = "IMAGE")]
+    signature: PathBuf,
+    /// Where the signature goes.
+    #[arg(long, value_enum, default_value_t = StampPosArg::BottomRight)]
+    position: StampPosArg,
+    /// Signature width in points.
+    #[arg(long = "width", default_value_t = 160.0)]
+    width_pt: f64,
+    /// Only sign these pages, e.g. "1-3,5" (default: all pages).
+    #[arg(long, value_name = "PAGES")]
+    pages: Option<String>,
+}
+
+#[derive(Debug, Args)]
+struct RotateArgs {
+    /// PDF to rotate.
+    input: PathBuf,
+    /// Output PDF path (default: <name>-rotated.pdf).
+    #[arg(short, long, value_name = "OUTPUT")]
+    output: Option<PathBuf>,
+    /// Only rotate these pages, e.g. "1-3,5" (default: all pages).
+    #[arg(long, value_name = "PAGES")]
+    pages: Option<String>,
+    /// Degrees to rotate by (multiple of 90; negative allowed).
+    #[arg(long, required = true)]
+    degrees: i32,
+}
+
 // --- Errors / context ------------------------------------------------------
 
 #[derive(Debug)]
@@ -320,6 +547,7 @@ fn print_json(value: &serde_json::Value) {
 
 // --- Commands --------------------------------------------------------------
 
+/// Compress each input, continuing past per-file failures.
 fn run_compress(args: CompressArgs, ctx: &Ctx) -> CliResult<i32> {
     let files = expand_inputs(&args.inputs, &["pdf"]);
     if files.is_empty() {
@@ -422,6 +650,7 @@ fn run_compress(args: CompressArgs, ctx: &Ctx) -> CliResult<i32> {
     Ok(if failed > 0 { 1 } else { 0 })
 }
 
+/// Merge the expanded input list into one document.
 fn run_merge(args: MergeArgs, ctx: &Ctx) -> CliResult<i32> {
     let files = expand_inputs(&args.inputs, &["pdf"]);
     if files.is_empty() {
@@ -453,6 +682,7 @@ fn run_merge(args: MergeArgs, ctx: &Ctx) -> CliResult<i32> {
     Ok(0)
 }
 
+/// Split to the requested pages, or burst into single pages.
 fn run_split(args: SplitArgs, ctx: &Ctx) -> CliResult<i32> {
     let progress = ctx.progress();
     if args.burst {
@@ -521,6 +751,7 @@ fn run_split(args: SplitArgs, ctx: &Ctx) -> CliResult<i32> {
     Ok(0)
 }
 
+/// Apply watermark options and save a stamped copy.
 fn run_watermark(args: WatermarkArgs, ctx: &Ctx) -> CliResult<i32> {
     let options = WatermarkOptions {
         text: args.text.clone(),
@@ -550,6 +781,7 @@ fn run_watermark(args: WatermarkArgs, ctx: &Ctx) -> CliResult<i32> {
     Ok(0)
 }
 
+/// Convert the expanded image list into one PDF.
 fn run_images(args: ImagesArgs, ctx: &Ctx) -> CliResult<i32> {
     let files = expand_inputs(&args.inputs, &["png", "jpg", "jpeg", "webp"]);
     if files.is_empty() {
@@ -609,6 +841,235 @@ fn burst_dir_for(input: &Path) -> PathBuf {
     }
 }
 
+/// Stamp page numbers onto the selected pages.
+fn run_numbers(args: NumbersArgs, ctx: &Ctx) -> CliResult<i32> {
+    let options = PageNumbersOptions {
+        position: args.position.into(),
+        format: args.format,
+        start_at: args.start_at,
+        font_size: args.font_size,
+        pages: args.pages,
+    };
+    let written = add_page_numbers_file(&args.input, args.output.as_deref(), &options, &ctx.token, &ctx.progress())?;
+    ctx.finish_progress();
+    if ctx.json {
+        print_json(&serde_json::json!({
+            "input": args.input.display().to_string(),
+            "output": written.display().to_string(),
+        }));
+    } else {
+        println!("Added page numbers to {}", written.display());
+    }
+    Ok(0)
+}
+
+/// Find and replace existing text, reporting the outcome.
+fn run_edit_text(args: EditTextArgs, ctx: &Ctx) -> CliResult<i32> {
+    let outcome = replace_text_file(
+        &args.input,
+        args.output.as_deref(),
+        &args.find_text,
+        &args.replacement,
+        args.pages.as_deref(),
+        &ctx.token,
+        &ctx.progress(),
+    )?;
+    ctx.finish_progress();
+    if ctx.json {
+        let mut entry = serde_json::to_value(&outcome).unwrap_or(serde_json::Value::Null);
+        if let serde_json::Value::Object(map) = &mut entry {
+            map.insert("input".to_owned(), serde_json::Value::String(args.input.display().to_string()));
+        }
+        print_json(&entry);
+    } else {
+        println!(
+            "Replaced {} occurrence(s) on {} page(s): {}",
+            outcome.replacements,
+            outcome.pages_affected,
+            outcome.output.display()
+        );
+    }
+    Ok(0)
+}
+
+/// Permanently remove matching text from a copy.
+fn run_redact(args: RedactArgs, ctx: &Ctx) -> CliResult<i32> {
+    let options = RedactionOptions {
+        search_text: args.text,
+        pages: args.pages,
+    };
+    let outcome = redact_text_file(&args.input, args.output.as_deref(), &options, &ctx.token, &ctx.progress())?;
+    ctx.finish_progress();
+    if ctx.json {
+        let mut entry = serde_json::to_value(&outcome).unwrap_or(serde_json::Value::Null);
+        if let serde_json::Value::Object(map) = &mut entry {
+            map.insert("input".to_owned(), serde_json::Value::String(args.input.display().to_string()));
+        }
+        print_json(&entry);
+    } else {
+        println!(
+            "Removed {} occurrence(s) from {} page(s): {}",
+            outcome.replacements,
+            outcome.pages_affected,
+            outcome.output.display()
+        );
+    }
+    Ok(0)
+}
+
+/// Apply a crop box to the selected pages.
+fn run_crop(args: CropArgs, ctx: &Ctx) -> CliResult<i32> {
+    let crop = PageCrop {
+        left: args.left,
+        bottom: args.bottom,
+        right: args.right,
+        top: args.top,
+    };
+    let written = crop_file(&args.input, args.output.as_deref(), args.pages.as_deref(), &crop, &ctx.token, &ctx.progress())?;
+    ctx.finish_progress();
+    if ctx.json {
+        print_json(&serde_json::json!({
+            "input": args.input.display().to_string(),
+            "output": written.display().to_string(),
+        }));
+    } else {
+        println!("Cropped copy saved to {}", written.display());
+    }
+    Ok(0)
+}
+
+/// Read metadata, or update it when a field option is present.
+fn run_metadata(args: MetadataArgs, ctx: &Ctx) -> CliResult<i32> {
+    let metadata = DocumentMetadata {
+        title: args.title.clone(),
+        author: args.author.clone(),
+        subject: args.subject.clone(),
+        keywords: args.keywords.clone(),
+        creator: args.creator.clone(),
+        producer: args.producer.clone(),
+    };
+    let any_set = args.title.is_some()
+        || args.author.is_some()
+        || args.subject.is_some()
+        || args.keywords.is_some()
+        || args.creator.is_some()
+        || args.producer.is_some();
+    let (shown, written_path) = if any_set {
+        let written = metadata_file(&args.input, args.output.as_deref(), &metadata, &ctx.token, &ctx.progress())?;
+        ctx.finish_progress();
+        let doc = load_document(&written)?;
+        (get_metadata(&doc), Some(written))
+    } else {
+        let doc = load_document(&args.input)?;
+        (get_metadata(&doc), None)
+    };
+    if ctx.json {
+        let mut entry = serde_json::to_value(&shown).unwrap_or(serde_json::Value::Null);
+        if let (serde_json::Value::Object(map), Some(written)) = (&mut entry, &written_path) {
+            map.insert("output".to_owned(), serde_json::Value::String(written.display().to_string()));
+        }
+        print_json(&entry);
+    } else {
+        if let Some(written) = &written_path {
+            println!("Saved details to {}", written.display());
+        }
+        let fields = [
+            ("Title", &shown.title),
+            ("Author", &shown.author),
+            ("Subject", &shown.subject),
+            ("Keywords", &shown.keywords),
+            ("Creator", &shown.creator),
+            ("Producer", &shown.producer),
+        ];
+        for (label, value) in fields {
+            match value {
+                Some(v) => println!("{label}: {v}"),
+                None => println!("{label}: (none)"),
+            }
+        }
+    }
+    Ok(0)
+}
+
+/// Parse NAME=VALUE pairs first, then fill the named fields.
+fn run_fill_form(args: FillFormArgs, ctx: &Ctx) -> CliResult<i32> {
+    let mut pairs: Vec<(String, String)> = Vec::with_capacity(args.fields.len());
+    for raw in &args.fields {
+        match raw.split_once('=') {
+            Some((name, value)) => pairs.push((name.to_owned(), value.to_owned())),
+            None => {
+                return Err(DrDocError::InvalidInput(format!(
+                    "expected --field NAME=VALUE, got '{raw}'"
+                ))
+                .into());
+            }
+        }
+    }
+    let count = pairs.len();
+    let written = fill_form_file(&args.input, args.output.as_deref(), &pairs, &ctx.token, &ctx.progress())?;
+    ctx.finish_progress();
+    if ctx.json {
+        print_json(&serde_json::json!({
+            "input": args.input.display().to_string(),
+            "output": written.display().to_string(),
+            "fields": count,
+        }));
+    } else {
+        println!("Filled {count} field(s): {}", written.display());
+    }
+    Ok(0)
+}
+
+/// Place a signature image onto the selected pages.
+fn run_sign(args: SignArgs, ctx: &Ctx) -> CliResult<i32> {
+    let png_bytes = std::fs::read(&args.signature).map_err(|e| {
+        DrDocError::Io(format!(
+            "cannot read signature image {}: {e}",
+            args.signature.display()
+        ))
+    })?;
+    let options = ImageStampOptions {
+        position: args.position.into(),
+        width_pt: args.width_pt,
+        opacity: 1.0,
+        pages: args.pages,
+    };
+    let written = add_image_stamp_file(&args.input, args.output.as_deref(), &png_bytes, &options, &ctx.token, &ctx.progress())?;
+    ctx.finish_progress();
+    if ctx.json {
+        print_json(&serde_json::json!({
+            "input": args.input.display().to_string(),
+            "output": written.display().to_string(),
+        }));
+    } else {
+        println!("Signed copy saved to {}", written.display());
+    }
+    Ok(0)
+}
+
+/// Rotate pages by the requested multiple of 90 degrees.
+fn run_rotate(args: RotateArgs, ctx: &Ctx) -> CliResult<i32> {
+    let pages: Vec<u32> = match &args.pages {
+        Some(spec) => {
+            let doc = load_document(&args.input)?;
+            parse_page_ranges(spec, page_count(&doc))?
+        }
+        None => Vec::new(),
+    };
+    let written = rotate_file(&args.input, args.output.as_deref(), &pages, args.degrees, &ctx.token, &ctx.progress())?;
+    ctx.finish_progress();
+    if ctx.json {
+        print_json(&serde_json::json!({
+            "input": args.input.display().to_string(),
+            "output": written.display().to_string(),
+            "degrees": args.degrees,
+        }));
+    } else {
+        println!("Rotated copy saved to {}", written.display());
+    }
+    Ok(0)
+}
+
 // --- Entry point -----------------------------------------------------------
 
 fn run(cli: Cli, ctx: &Ctx) -> CliResult<i32> {
@@ -618,6 +1079,14 @@ fn run(cli: Cli, ctx: &Ctx) -> CliResult<i32> {
         Commands::Split(args) => run_split(args, ctx),
         Commands::Watermark(args) => run_watermark(args, ctx),
         Commands::ImagesToPdf(args) => run_images(args, ctx),
+        Commands::Numbers(args) => run_numbers(args, ctx),
+        Commands::EditText(args) => run_edit_text(args, ctx),
+        Commands::Redact(args) => run_redact(args, ctx),
+        Commands::Crop(args) => run_crop(args, ctx),
+        Commands::Metadata(args) => run_metadata(args, ctx),
+        Commands::FillForm(args) => run_fill_form(args, ctx),
+        Commands::Sign(args) => run_sign(args, ctx),
+        Commands::Rotate(args) => run_rotate(args, ctx),
     }
 }
 

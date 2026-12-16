@@ -101,6 +101,71 @@ one image per page.
 | `--page-size <SIZE>` | `a4` (default), `letter`, or `fit` (page matches each image) |
 | `--margin <PT>` | Margin in points for a4/letter, default `36` |
 
+## numbers
+
+```sh
+drdoc numbers report.pdf --format "{page} of {pages}" --position bottom-right
+```
+
+Stamps page numbers: `--format` (default `{page}`, may include `{pages}`), `--position` (`bottom-center` default, `bottom-right`, `top-center`), `--start-at`, `--font-size`, `--pages`, `-o`.
+
+## edit-text
+
+```sh
+drdoc edit-text report.pdf --find Aldermore --replace Bramwell
+```
+
+Replaces existing text in place. `--find` and `--replace` are required; `--replace ""` deletes the found text. Longer replacements may shift following words on the same line.
+
+## redact
+
+```sh
+drdoc redact report.pdf --text "jane@example.com"
+```
+
+Permanently deletes matching text from the copy. JSON output reports `replacements` and `pagesAffected`.
+
+## crop
+
+```sh
+drdoc crop report.pdf --left 36 --right 36 --top 72
+```
+
+Trims pages with a crop box. `--left`, `--bottom`, `--right`, `--top` are in points (36pt is about 12mm); `--pages` scopes the crop.
+
+## metadata
+
+```sh
+drdoc metadata report.pdf                      # print current details
+drdoc metadata report.pdf --title "My Doc"     # set fields, save a copy
+```
+
+With no field options, prints title, author, subject, keywords, creator and producer (`(none)` when unset). Any of `--title`, `--author`, `--subject`, `--keywords`, `--creator`, `--producer` switches to write mode with `-o` for the destination. An empty value clears that field.
+
+## fill-form
+
+```sh
+drdoc fill-form form.pdf --field full_name="Ada Lovelace" --field agree_terms=Yes
+```
+
+Repeat `--field NAME=VALUE` per field. Unknown field names are rejected by name. Scanned forms have no fields to fill.
+
+## sign
+
+```sh
+drdoc sign contract.pdf --signature signature.png --position bottom-right --width 160
+```
+
+Places a signature image (PNG with transparency works best) at `--position` (`bottom-right` default, `bottom-left`, `top-right`, `top-left`, `center`) and `--width` in points, optionally scoped with `--pages`.
+
+## rotate
+
+```sh
+drdoc rotate report.pdf --degrees 90 --pages "2-3"
+```
+
+Rotates pages by a multiple of 90 degrees (negative allowed). Without `--pages`, every page rotates.
+
 ## Errors
 
 Failures are plain-language and never crash the command: password-protected

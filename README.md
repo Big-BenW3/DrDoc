@@ -48,6 +48,9 @@ drdoc split report.pdf --pages "1-3,5"
 drdoc split report.pdf --burst --out-dir pages/
 drdoc watermark report.pdf --text DRAFT --opacity 0.3
 drdoc images-to-pdf *.png -o scans.pdf
+drdoc numbers report.pdf --format "{page} of {pages}"
+drdoc edit-text report.pdf --find Aldermore --replace Bramwell
+drdoc sign report.pdf --signature sig.png
 ```
 
 Folders are accepted anywhere files are: a folder expands to its matching
@@ -121,9 +124,10 @@ Design tokens and motion rules live in `DESIGN.md`.
 
 - Steps 1 to 4 complete: core engine, CLI, desktop app with eleven tools,
   and the landing page plus documentation portal in `website/`.
-- Step 5 (next): hardening (large, scanned and corrupted file suites) and packaging
-  (Tauri installers for Windows, macOS and Linux, plus standalone CLI
-  binaries for release).
+- Step 5 (in progress): hardening suites for hostile inputs are in place and
+  the CLI now covers every editing tool. Remaining: packaging (Tauri
+  installers for Windows, macOS and Linux, plus standalone CLI binaries
+  for release).
 - Raster page thumbnails via a dedicated `drdoc-render` crate (PDFium) are
   planned after the core flows; page cards currently show real extracted
   page text and dimensions.

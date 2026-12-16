@@ -1322,8 +1322,24 @@ function SignScreen() {
 
   async function start() {
     if (!file || !canvasRef.current) return;
-    const dataUrl = canvasRef.current.toDataURL("image/png");
-    const base64 = dataUrl.split(",")[1] ?? "";
+    // Export with transparency: the pad is white, so convert near-white
+    // pixels to transparent and keep the ink as the alpha channel.
+    const pad = canvasRef.current;
+    const out = document.createElement("canvas");
+    out.width = pad.width;
+    out.height = pad.height;
+    const outCtx = out.getContext("2d");
+    if (!outCtx) return;
+    outCtx.drawImage(pad, 0, 0);
+    const pixels = outCtx.getImageData(0, 0, out.width, out.height);
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const r = pixels.data[i];
+      const g = pixels.data[i + 1];
+      const b = pixels.data[i + 2];
+      pixels.data[i + 3] = 255 - Math.min(r, g, b);
+    }
+    outCtx.putImageData(pixels, 0, 0);
+    const base64 = out.toDataURL("image/png").split(",")[1] ?? "";
     const out = await op.run(() =>
       runCommand(
         "cmd_sign_pdf",
@@ -1626,6 +1642,7 @@ function DetailsScreen() {
     { key: "author", label: "Author", placeholder: "Who wrote it" },
     { key: "subject", label: "Subject", placeholder: "What it is about" },
     { key: "keywords", label: "Keywords", placeholder: "separated by commas" },
+    { key: "creator", label: "Creator", placeholder: "App that created the file" },
     { key: "producer", label: "Producer", placeholder: "Tool that made the PDF" },
   ];
 

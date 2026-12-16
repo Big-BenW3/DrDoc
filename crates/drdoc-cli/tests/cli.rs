@@ -273,11 +273,88 @@ fn failures_are_clear_nonzero_and_write_nothing() {
 }
 
 #[test]
+fn editing_commands_round_trip() {
+    let (_ws, dir) = test_dir("editing");
+    let input = write_pdf(&dir, "doc.pdf", &["Alpha", "Beta"]);
+
+    let numbered = dir.join("numbered.pdf");
+    let out = drdoc(&["numbers", "--format", "{page} of {pages}", "-o", numbered.to_str().unwrap(), input.to_str().unwrap()]);
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let doc = drdoc_core::load_document(&numbered).unwrap();
+    assert!(doc.extract_text(&[1]).unwrap().contains("1 of 2"));
+
+    let edited = dir.join("edited.pdf");
+    let out = drdoc(&["edit-text", "--find", "Alpha", "--replace", "Omega", "-o", edited.to_str().unwrap(), input.to_str().unwrap()]);
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let doc = drdoc_core::load_document(&edited).unwrap();
+    let text = doc.extract_text(&[1]).unwrap();
+    assert!(text.contains("Omega") && !text.contains("Alpha"), "{text:?}");
+
+    let redacted = dir.join("redacted.pdf");
+    let out = drdoc(&["--json", "redact", "--text", "Beta", "-o", redacted.to_str().unwrap(), input.to_str().unwrap()]);
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let doc = drdoc_core::load_document(&redacted).unwrap();
+    assert!(!doc.extract_text(&[2]).unwrap().contains("Beta"));
+
+    let out = drdoc(&["metadata", input.to_str().unwrap()]);
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert!(stdout(&out).contains("Title:"));
+    let with_meta = dir.join("with-meta.pdf");
+    let out = drdoc(&["metadata", "--title", "My Doc", "-o", with_meta.to_str().unwrap(), input.to_str().unwrap()]);
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert!(stdout(&out).contains("Title: My Doc"));
+    let doc = drdoc_core::load_document(&with_meta).unwrap();
+    assert_eq!(drdoc_core::get_metadata(&doc).title.as_deref(), Some("My Doc"));
+
+    let cropped = dir.join("cropped.pdf");
+    let out = drdoc(&["crop", "--left", "36", "--right", "36", "-o", cropped.to_str().unwrap(), input.to_str().unwrap()]);
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    assert_eq!(drdoc_core::inspect(&cropped).unwrap().page_count, 2);
+
+    let rotated = dir.join("rotated.pdf");
+    let out = drdoc(&["rotate", "--degrees", "90", "-o", rotated.to_str().unwrap(), input.to_str().unwrap()]);
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let doc = drdoc_core::load_document(&rotated).unwrap();
+    let pages = doc.get_pages();
+    let obj = doc.get_object(pages[&1]).unwrap().clone();
+    let lopdf::Object::Dictionary(dict) = obj else { panic!("page dict") };
+    assert_eq!(*dict.get(b"Rotate").unwrap(), lopdf::Object::Integer(90));
+
+    let sig = dir.join("sig.png");
+    image::DynamicImage::ImageRgba8(image::RgbaImage::from_pixel(120, 40, image::Rgba([10_u8, 10, 10, 255])))
+        .save(&sig).unwrap();
+    let signed = dir.join("signed.pdf");
+    let out = drdoc(&["sign", "--signature", sig.to_str().unwrap(), "-o", signed.to_str().unwrap(), input.to_str().unwrap()]);
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+    let doc = drdoc_core::load_document(&signed).unwrap();
+    let pages = doc.get_pages();
+    assert_eq!(doc.get_page_images(pages[&1]).unwrap().len(), 1);
+
+    let out = drdoc(&["fill-form", "--field", "no-equals-sign", input.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(stderr(&out).contains("NAME=VALUE"), "stderr: {}", stderr(&out));
+}
+
+#[test]
 fn help_lists_all_commands() {
     let out = drdoc(&["--help"]);
     assert!(out.status.success());
     let text = stdout(&out);
-    for cmd in ["compress", "merge", "split", "watermark", "images-to-pdf"] {
+    for cmd in [
+        "compress",
+        "merge",
+        "split",
+        "watermark",
+        "images-to-pdf",
+        "numbers",
+        "edit-text",
+        "redact",
+        "crop",
+        "metadata",
+        "fill-form",
+        "sign",
+        "rotate",
+    ] {
         assert!(text.contains(cmd), "help missing {cmd}: {text}");
     }
 }

@@ -76,13 +76,12 @@ pub fn redact_text_document(
         for op in &mut content.operations {
             match op.operator.as_str() {
                 "Tj" | "'" => {
-                    if let Some(Object::String(bytes, fmt)) = op.operands.first_mut() {
+                    if let Some(Object::String(bytes, _)) = op.operands.first_mut() {
                         let (new_bytes, hits) = remove_occurrences(bytes, needle);
                         if hits > 0 {
                             *bytes = new_bytes;
                             page_replacements += hits;
                         }
-                        let _ = fmt;
                     }
                 }
                 "\"" => {

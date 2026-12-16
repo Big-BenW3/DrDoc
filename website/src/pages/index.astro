@@ -31,7 +31,7 @@ const shots = [
       <nav aria-label="Main">
         <a href="#tools">Tools</a>
         <a href="#cli">CLI</a>
-        <a href="#downloads">Download</a>
+        <a href="#faq">FAQ</a>
         <a class="nav-cta" href="/getting-started/">Read the docs</a>
       </nav>
     </header>
@@ -39,11 +39,10 @@ const shots = [
     <main id="main">
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">Private offline PDF studio</p>
           <h1>Your PDFs, <span class="accent">smaller</span> and safer.</h1>
           <p class="sub">DrDoc compresses, merges, splits, organizes, signs and fills PDFs right on your machine. No uploads. No accounts. No limits.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#downloads">Download DrDoc</a>
+            <a class="btn btn-primary" href="#tools">Explore the tools</a>
             <a class="btn btn-ghost" href="/getting-started/">Get started</a>
           </div>
           <p class="hero-note">
@@ -71,7 +70,8 @@ const shots = [
         <p class="section-eyebrow">Tools</p>
         <h2>Everything everyday, in one calm place</h2>
         <p class="section-sub">Plain names, visible results, and copies instead of overwrites.</p>
-        <div class="tool-grid">
+        <div class="carousel-wrap">
+          <div class="carousel-viewport" id="tools-track">
           <article class="tool-card">
             <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v18M4 17l4 4 4-4"/><path d="M16 21V3M12 7l4-4 4 4"/></svg></span>
             <h3>Shrink File Size</h3>
@@ -132,6 +132,12 @@ const shots = [
             <h3>Images to PDF</h3>
             <p>PNG, JPG or WEBP images become one multi-page PDF.</p>
           </article>
+          </div>
+          <div class="carousel-controls">
+            <button type="button" id="tools-prev" class="carousel-btn" aria-label="Previous tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="carousel-dots" id="tools-dots" aria-hidden="true"></div>
+            <button type="button" id="tools-next" class="carousel-btn" aria-label="Next tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
         </div>
       </section>
 
@@ -192,26 +198,34 @@ const shots = [
         </div>
       </section>
 
-      <section id="downloads" class="section">
-        <p class="section-eyebrow">Downloads</p>
-        <h2>One app, every platform</h2>
-        <p class="section-sub">Signed installers land with the 0.1 release. Until then, building from source takes a few minutes and the steps are honest about it.</p>
-        <div class="os-grid">
-          <article class="os-card">
-            <h3>Windows</h3>
-            <p>Installer plus portable CLI binary.</p>
-            <a class="btn btn-primary" href="/getting-started/">Build from source</a>
-          </article>
-          <article class="os-card">
-            <h3>macOS</h3>
-            <p>Installer plus portable CLI binary.</p>
-            <a class="btn btn-primary" href="/getting-started/">Build from source</a>
-          </article>
-          <article class="os-card">
-            <h3>Linux</h3>
-            <p>Installer plus portable CLI binary.</p>
-            <a class="btn btn-primary" href="/getting-started/">Build from source</a>
-          </article>
+      <section id="faq" class="section">
+        <p class="section-eyebrow">FAQ</p>
+        <h2>Questions, answered plainly</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Is DrDoc really offline?<span class="faq-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+            <p>Yes. The desktop app and the CLI make no network calls while working on your documents. Nothing is uploaded, tracked or synced. The only downloads happen when you build from source, because package registries supply the compiler dependencies.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What happens to my original files?<span class="faq-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+            <p>Nothing. Every tool writes a new file next to the original through an atomic write, so even a crash mid-save cannot corrupt your document or leave a half-written file in its place.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How much can compression actually save?<span class="faq-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+            <p>It depends on what is inside the PDF. Text documents are already efficient, so savings are small. Scanned and photo-heavy PDFs shrink the most: Balanced and High presets downsample oversized images, and the result is guaranteed never to be larger than the input.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I sign legally binding documents?<span class="faq-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+            <p>The signature tool places a drawn signature image on the page. It is a visual signature, not a cryptographic one. For legally binding signatures, use a dedicated signing service and accept that the document will leave your machine.</p>
+          </details>
+          <details class="faq-item">
+            <summary>My form is scanned. Can I still fill it?<span class="faq-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+            <p>Scanned forms are pictures of fields, so there is nothing to type into. Ask the sender for the interactive version, or place your signature on the scan with Sign PDF.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What does DrDoc cost?<span class="faq-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+            <p>Nothing. DrDoc is open source under the MIT or Apache-2.0 license, with no accounts, subscriptions or per-file limits. Signed installers for Windows, macOS and Linux arrive with the first public release; building from source works today.</p>
+          </details>
         </div>
       </section>
 
@@ -239,5 +253,88 @@ const shots = [
       </nav>
       <p>Open source under MIT or Apache-2.0.</p>
     </footer>
+    <script>
+      const viewport = document.getElementById("tools-track");
+      if (viewport) {
+        const cards = Array.from(viewport.querySelectorAll(".tool-card"));
+        const dotsWrap = document.getElementById("tools-dots");
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const dots = cards.map(function (_, i) {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "carousel-dot";
+          dot.setAttribute("aria-label", "Go to tool " + (i + 1));
+          dot.addEventListener("click", function () {
+            cards[i].scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", inline: "center", block: "nearest" });
+          });
+          if (dotsWrap) dotsWrap.appendChild(dot);
+          return dot;
+        });
+        let ticking = false;
+        function update() {
+          const vr = viewport.getBoundingClientRect();
+          const center = vr.left + vr.width / 2;
+          let active = 0;
+          let best = Infinity;
+          cards.forEach(function (card, i) {
+            const r = card.getBoundingClientRect();
+            const offset = r.left + r.width / 2 - center;
+            const n = Math.max(-1.4, Math.min(1.4, offset / Math.max(1, r.width)));
+            const a = Math.min(1, Math.abs(n));
+            card.style.transform = reduceMotion ? "" : "perspective(950px) rotateY(" + (n * -24) + "deg) translateZ(" + (-a * 54) + "px) scale(" + (1 - a * 0.045) + ")";
+            card.style.opacity = String(1 - a * 0.25);
+            if (Math.abs(offset) < best) { best = Math.abs(offset); active = i; }
+          });
+          dots.forEach(function (dot, i) { dot.classList.toggle("is-active", i === active); });
+        }
+        function onScroll() {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(function () { update(); ticking = false; });
+          }
+        }
+        function step(dir) {
+          const current = dots.findIndex(function (d) { return d.classList.contains("is-active"); });
+          const base = current < 0 ? 0 : current;
+          let target = base + dir;
+          if (target > cards.length - 1) target = 0;
+          if (target < 0) target = cards.length - 1;
+          cards[target].scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", inline: "center", block: "nearest" });
+        }
+        viewport.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        const prev = document.getElementById("tools-prev");
+        const next = document.getElementById("tools-next");
+        if (prev) prev.addEventListener("click", function () { step(-1); });
+        if (next) next.addEventListener("click", function () { step(1); });
+        cards.forEach(function (card) {
+          card.addEventListener("click", function () {
+            const vr = viewport.getBoundingClientRect();
+            const r = card.getBoundingClientRect();
+            const offset = Math.abs(r.left + r.width / 2 - (vr.left + vr.width / 2));
+            if (offset > 40) card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", inline: "center", block: "nearest" });
+          });
+        });
+        let autoTimer = null;
+        function startAuto() {
+          if (reduceMotion) return;
+          stopAuto();
+          autoTimer = window.setInterval(function () { step(1); }, 3500);
+        }
+        function stopAuto() {
+          if (autoTimer !== null) {
+            window.clearInterval(autoTimer);
+            autoTimer = null;
+          }
+        }
+        viewport.addEventListener("pointerdown", stopAuto, { passive: true });
+        viewport.addEventListener("mouseenter", stopAuto);
+        viewport.addEventListener("mouseleave", startAuto);
+        viewport.addEventListener("focusin", stopAuto);
+        viewport.addEventListener("focusout", startAuto);
+        startAuto();
+        update();
+      }
+    </script>
   </body>
 </html>

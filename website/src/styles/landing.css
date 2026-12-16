@@ -20,6 +20,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 88px;
 }
 
 body {
@@ -292,11 +293,76 @@ body {
   font-size: 18px;
 }
 
-.tool-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+.carousel-wrap {
+  position: relative;
   margin-top: 40px;
+}
+.carousel-viewport {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 12px max(8px, calc(50% - 149px)) 28px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.carousel-viewport::-webkit-scrollbar {
+  display: none;
+}
+.carousel-viewport .tool-card {
+  flex: 0 0 280px;
+  scroll-snap-align: center;
+  will-change: transform;
+}
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 2px;
+}
+.carousel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  transition: transform 100ms var(--ease-out), border-color 180ms ease, color 180ms ease;
+}
+.carousel-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+.carousel-btn:active {
+  transform: scale(0.94);
+}
+.carousel-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.carousel-dots {
+  display: flex;
+  gap: 6px;
+  margin: 0 auto;
+}
+.carousel-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #d2d2d7;
+  cursor: pointer;
+  transition: width 220ms var(--ease-out), background-color 220ms ease;
+}
+.carousel-dot.is-active {
+  width: 22px;
+  background: var(--accent);
 }
 .tool-card {
   background: var(--panel);
@@ -458,32 +524,60 @@ body {
   color: var(--ink-soft);
 }
 
-.os-grid {
+.faq-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+  gap: 12px;
   margin-top: 40px;
+  max-width: 860px;
 }
-.os-card {
+.faq-item {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 20px;
-  padding: 28px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
+  padding: 0 24px;
 }
-.os-card h3 {
-  margin: 0;
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  list-style: none;
+  padding: 20px 0;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 700;
 }
-.os-card p {
-  margin: 0 0 10px;
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--accent-deep);
+  transition: transform 250ms var(--ease-out);
+}
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+.faq-item p {
+  margin: 0 0 22px;
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: 16px;
+  max-width: 65ch;
+}
+.faq-item[open] p {
+  animation: faq-in 220ms var(--ease-out) both;
+}
+@keyframes faq-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .cta {
@@ -558,12 +652,11 @@ body {
   .cli-section {
     grid-template-columns: 1fr;
   }
-  .tool-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .carousel-viewport .tool-card {
+    flex-basis: 240px;
   }
   .safety-grid,
-  .shot-grid,
-  .os-grid {
+  .shot-grid {
     grid-template-columns: 1fr;
   }
   .stats {
@@ -575,9 +668,11 @@ body {
 }
 
 @media (max-width: 560px) {
-  .tool-grid,
   .stats {
     grid-template-columns: 1fr;
+  }
+  .carousel-viewport .tool-card {
+    flex-basis: 240px;
   }
   .stats div + div {
     border-left: none;
@@ -594,7 +689,11 @@ body {
   html {
     scroll-behavior: auto;
   }
+  .faq-item[open] p {
+    animation: none;
+  }
   .btn:active,
+  .carousel-btn:active,
   .tool-card:hover,
   .shot-card:hover {
     transform: none;
