@@ -1325,21 +1325,21 @@ function SignScreen() {
     // Export with transparency: the pad is white, so convert near-white
     // pixels to transparent and keep the ink as the alpha channel.
     const pad = canvasRef.current;
-    const out = document.createElement("canvas");
-    out.width = pad.width;
-    out.height = pad.height;
-    const outCtx = out.getContext("2d");
-    if (!outCtx) return;
-    outCtx.drawImage(pad, 0, 0);
-    const pixels = outCtx.getImageData(0, 0, out.width, out.height);
+    const exportCanvas = document.createElement("canvas");
+    exportCanvas.width = pad.width;
+    exportCanvas.height = pad.height;
+    const exportCtx = exportCanvas.getContext("2d");
+    if (!exportCtx) return;
+    exportCtx.drawImage(pad, 0, 0);
+    const pixels = exportCtx.getImageData(0, 0, exportCanvas.width, exportCanvas.height);
     for (let i = 0; i < pixels.data.length; i += 4) {
       const r = pixels.data[i];
       const g = pixels.data[i + 1];
       const b = pixels.data[i + 2];
       pixels.data[i + 3] = 255 - Math.min(r, g, b);
     }
-    outCtx.putImageData(pixels, 0, 0);
-    const base64 = out.toDataURL("image/png").split(",")[1] ?? "";
+    exportCtx.putImageData(pixels, 0, 0);
+    const base64 = exportCanvas.toDataURL("image/png").split(",")[1] ?? "";
     const out = await op.run(() =>
       runCommand(
         "cmd_sign_pdf",
