@@ -1,0 +1,243 @@
+---
+import "@fontsource/baloo-2/600.css";
+import "@fontsource/baloo-2/700.css";
+import "@fontsource/baloo-2/800.css";
+import "../styles/landing.css";
+
+
+const shots = [
+  { src: "/screenshots/welcome.png", alt: "DrDoc welcome screen with all tools", caption: "A calm welcome screen with a guided tour of every tool." },
+  { src: "/screenshots/organize-pages.png", alt: "Organize Pages screen with page cards", caption: "Rearrange, turn and remove pages with real page previews." },
+  { src: "/screenshots/sign-pad.png", alt: "Sign PDF screen with drawing pad and placement preview", caption: "Draw a signature, place it, and save the signed copy." },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="DrDoc is your private offline PDF and document studio. Compress, merge, split, organize, sign and fill PDFs on your own machine." />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>DrDoc: your private offline PDF studio</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="DrDoc home">
+        <img src="/logo.svg" alt="DrDoc logo" />
+        <span>DrDoc</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#tools">Tools</a>
+        <a href="#cli">CLI</a>
+        <a href="#downloads">Download</a>
+        <a class="nav-cta" href="/getting-started/">Read the docs</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Private offline PDF studio</p>
+          <h1>Your PDFs, <span class="accent">smaller</span> and safer.</h1>
+          <p class="sub">DrDoc compresses, merges, splits, organizes, signs and fills PDFs right on your machine. No uploads. No accounts. No limits.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#downloads">Download DrDoc</a>
+            <a class="btn btn-ghost" href="/getting-started/">Get started</a>
+          </div>
+          <p class="hero-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            Works fully offline. Your originals stay untouched.
+          </p>
+        </div>
+        <div class="hero-shot">
+          <img src="/screenshots/compress-result.png" alt="DrDoc compression result showing a 72 percent saving" />
+          <div class="float-chip" aria-hidden="true">
+            <strong>72%</strong>
+            <span>smaller</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="DrDoc in numbers">
+        <div><strong>11</strong><span>everyday tools</span></div>
+        <div><strong>0</strong><span>uploads, ever</span></div>
+        <div><strong>100%</strong><span>offline by default</span></div>
+        <div><strong>MIT</strong><span>or Apache-2.0</span></div>
+      </section>
+
+      <section id="tools" class="section">
+        <p class="section-eyebrow">Tools</p>
+        <h2>Everything everyday, in one calm place</h2>
+        <p class="section-sub">Plain names, visible results, and copies instead of overwrites.</p>
+        <div class="tool-grid">
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v18M4 17l4 4 4-4"/><path d="M16 21V3M12 7l4-4 4 4"/></svg></span>
+            <h3>Shrink File Size</h3>
+            <p>Real compression with before and after sizes. Never larger than the original.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5v2c0 4-5 4.5-9.5 5.5"/></svg></span>
+            <h3>Combine PDFs</h3>
+            <p>Merge several PDFs in the order you choose.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.2 7.8L20 19M8.2 16.2L20 5"/></svg></span>
+            <h3>Split Pages</h3>
+            <p>Keep ranges like 1-3, 5, or burst one file per page.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>
+            <h3>Organize Pages</h3>
+            <p>Drag to reorder, rotate, remove, and insert pages.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a2 2 0 0 1 2 2c0 1.5-1 2-1 3.5h-2C11 7 10 6.5 10 5a2 2 0 0 1 2-2Z"/><path d="M8 12h8l1.5 3h-11L8 12Z"/><path d="M4 19h16"/></svg></span>
+            <h3>Add Watermark</h3>
+            <p>Stamp DRAFT or CONFIDENTIAL with opacity, angle and size controls.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M5 12h14M5 20h9"/><path d="M17 16l4 4M21 16l-4 4"/></svg></span>
+            <h3>Page Numbers</h3>
+            <p>Number pages as 1, 1 of 12, or 1 / 12, anywhere you like.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10"/><path d="M15 17l5-5 1.5 1.5-5 5H15v-1.5Z"/></svg></span>
+            <h3>Edit Text</h3>
+            <p>Find words in a PDF and change them in place.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7-5 11L7 10l5-7Z"/><circle cx="12" cy="10" r="1.6"/><path d="M12 11.6V21"/></svg></span>
+            <h3>Sign PDF</h3>
+            <p>Draw on the white pad, place it on the page, save the signed copy.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h6"/></svg></span>
+            <h3>Fill Form</h3>
+            <p>Type into real PDF form fields and save a completed copy.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.5-6 9-6c2 0 3.7.8 5.2 1.9M21 12s-3.5 6-9 6c-2 0-3.7-.8-5.2-1.9"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span>
+            <h3>True Redact</h3>
+            <p>Delete matching text so it is gone from the file, not just covered.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v16h16M2 6h16v16"/></svg></span>
+            <h3>Crop &amp; Details</h3>
+            <p>Trim page edges and set title, author and keywords.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 3-2 6 5"/></svg></span>
+            <h3>Images to PDF</h3>
+            <p>PNG, JPG or WEBP images become one multi-page PDF.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section safety">
+        <p class="section-eyebrow">Safety</p>
+        <h2>Built so your files stay yours</h2>
+        <div class="safety-grid">
+          <article class="safety-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 14l2 2 4-4"/></svg></span>
+            <h3>Originals untouched</h3>
+            <p>Every tool saves a new file through an atomic write. A crash or cancel can never leave a half-written file behind.</p>
+          </article>
+          <article class="safety-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <h3>Zero leftover files</h3>
+            <p>Temporary work is cleaned up on success, error, cancel and exit. Stale folders from a crash are swept at startup.</p>
+          </article>
+          <article class="safety-card">
+            <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg></span>
+            <h3>Redaction means removed</h3>
+            <p>True Redact deletes matching text from the file bytes themselves, so it cannot be copied back or uncovered.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="cli" class="section cli-section">
+        <div class="cli-copy">
+          <p class="section-eyebrow">Command line</p>
+          <h2>A CLI that respects your scripts</h2>
+          <p>The same engine as the app, built for automation: batch folders, per-file progress, clear exit codes, and JSON when you need it.</p>
+          <ul class="check-list">
+            <li>Plain summaries by default, `--json` for machines</li>
+            <li>Exit codes: 0 success, 1 failure, 130 cancelled</li>
+            <li>Ctrl-C cancels safely, with no partial files</li>
+          </ul>
+          <a class="btn btn-ghost" href="/cli-reference/">Read the CLI reference</a>
+        </div>
+        <div class="terminal" aria-label="Example terminal session">
+          <div class="terminal-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <pre><code><span class="cmd">$ drdoc compress --preset high report.pdf</span>
+<span class="out">report.pdf -> report-compressed.pdf</span>
+<span class="out">18.4 MB -> 5.1 MB (saved 72.3%)</span>
+<span class="cmd">$ drdoc --json split report.pdf --pages "1-3,5"</span>
+<span class="out">{'{"output": "report-split.pdf", "pages": 4}'}</span></code></pre>
+        </div>
+      </section>
+
+      <section class="section">
+        <p class="section-eyebrow">Screenshots</p>
+        <h2>See it in use</h2>
+        <div class="shot-grid">
+          {shots.map((shot) => (
+            <figure class="shot-card">
+              <img src={shot.src} alt={shot.alt} loading="lazy" />
+              <figcaption>{shot.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section id="downloads" class="section">
+        <p class="section-eyebrow">Downloads</p>
+        <h2>One app, every platform</h2>
+        <p class="section-sub">Signed installers land with the 0.1 release. Until then, building from source takes a few minutes and the steps are honest about it.</p>
+        <div class="os-grid">
+          <article class="os-card">
+            <h3>Windows</h3>
+            <p>Installer plus portable CLI binary.</p>
+            <a class="btn btn-primary" href="/getting-started/">Build from source</a>
+          </article>
+          <article class="os-card">
+            <h3>macOS</h3>
+            <p>Installer plus portable CLI binary.</p>
+            <a class="btn btn-primary" href="/getting-started/">Build from source</a>
+          </article>
+          <article class="os-card">
+            <h3>Linux</h3>
+            <p>Installer plus portable CLI binary.</p>
+            <a class="btn btn-primary" href="/getting-started/">Build from source</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="cta">
+        <h2>Your documents belong on your machine.</h2>
+        <p>Start with the guide, take the two-minute tour inside the app, and shrink your first file.</p>
+        <div class="hero-actions">
+          <a class="btn btn-light" href="/getting-started/">Read the guide</a>
+          <a class="btn btn-outline-light" href="/cli-reference/">CLI reference</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <img src="/logo.svg" alt="" />
+        <span>DrDoc</span>
+      </div>
+      <nav aria-label="Documentation">
+        <a href="/getting-started/">Getting started</a>
+        <a href="/user-guide/">User guide</a>
+        <a href="/cli-reference/">CLI reference</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/contributing/">Contributing</a>
+      </nav>
+      <p>Open source under MIT or Apache-2.0.</p>
+    </footer>
+  </body>
+</html>
