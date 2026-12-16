@@ -15,11 +15,11 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use drdoc_core::{
     CancellationToken, CompressionPreset, DocumentMetadata, DrDocError, ImageStampOptions,
     ImagesToPdfOptions, PageCrop, PageNumberPosition, PageNumbersOptions, PageSize, ProgressSink,
-    RedactionOptions, StampPosition, WatermarkOptions, WatermarkPosition,
-    add_image_stamp_file, add_page_numbers_file, burst_file, compress_file_with_password,
-    crop_file, fill_form_file, get_metadata, images_to_pdf_file, inspect, load_document,
-    merge_files, metadata_file, page_count, parse_page_ranges, redact_text_file,
-    replace_text_file, rotate_file, split_file, watermark_file,
+    RedactionOptions, StampPosition, WatermarkOptions, WatermarkPosition, add_image_stamp_file,
+    add_page_numbers_file, burst_file, compress_file_with_password, crop_file, fill_form_file,
+    get_metadata, images_to_pdf_file, inspect, load_document, merge_files, metadata_file,
+    page_count, parse_page_ranges, redact_text_file, replace_text_file, rotate_file, split_file,
+    watermark_file,
 };
 
 // --- Argument definitions --------------------------------------------------
@@ -850,7 +850,13 @@ fn run_numbers(args: NumbersArgs, ctx: &Ctx) -> CliResult<i32> {
         font_size: args.font_size,
         pages: args.pages,
     };
-    let written = add_page_numbers_file(&args.input, args.output.as_deref(), &options, &ctx.token, &ctx.progress())?;
+    let written = add_page_numbers_file(
+        &args.input,
+        args.output.as_deref(),
+        &options,
+        &ctx.token,
+        &ctx.progress(),
+    )?;
     ctx.finish_progress();
     if ctx.json {
         print_json(&serde_json::json!({
@@ -878,7 +884,10 @@ fn run_edit_text(args: EditTextArgs, ctx: &Ctx) -> CliResult<i32> {
     if ctx.json {
         let mut entry = serde_json::to_value(&outcome).unwrap_or(serde_json::Value::Null);
         if let serde_json::Value::Object(map) = &mut entry {
-            map.insert("input".to_owned(), serde_json::Value::String(args.input.display().to_string()));
+            map.insert(
+                "input".to_owned(),
+                serde_json::Value::String(args.input.display().to_string()),
+            );
         }
         print_json(&entry);
     } else {
@@ -898,12 +907,21 @@ fn run_redact(args: RedactArgs, ctx: &Ctx) -> CliResult<i32> {
         search_text: args.text,
         pages: args.pages,
     };
-    let outcome = redact_text_file(&args.input, args.output.as_deref(), &options, &ctx.token, &ctx.progress())?;
+    let outcome = redact_text_file(
+        &args.input,
+        args.output.as_deref(),
+        &options,
+        &ctx.token,
+        &ctx.progress(),
+    )?;
     ctx.finish_progress();
     if ctx.json {
         let mut entry = serde_json::to_value(&outcome).unwrap_or(serde_json::Value::Null);
         if let serde_json::Value::Object(map) = &mut entry {
-            map.insert("input".to_owned(), serde_json::Value::String(args.input.display().to_string()));
+            map.insert(
+                "input".to_owned(),
+                serde_json::Value::String(args.input.display().to_string()),
+            );
         }
         print_json(&entry);
     } else {
@@ -925,7 +943,14 @@ fn run_crop(args: CropArgs, ctx: &Ctx) -> CliResult<i32> {
         right: args.right,
         top: args.top,
     };
-    let written = crop_file(&args.input, args.output.as_deref(), args.pages.as_deref(), &crop, &ctx.token, &ctx.progress())?;
+    let written = crop_file(
+        &args.input,
+        args.output.as_deref(),
+        args.pages.as_deref(),
+        &crop,
+        &ctx.token,
+        &ctx.progress(),
+    )?;
     ctx.finish_progress();
     if ctx.json {
         print_json(&serde_json::json!({
@@ -955,7 +980,13 @@ fn run_metadata(args: MetadataArgs, ctx: &Ctx) -> CliResult<i32> {
         || args.creator.is_some()
         || args.producer.is_some();
     let (shown, written_path) = if any_set {
-        let written = metadata_file(&args.input, args.output.as_deref(), &metadata, &ctx.token, &ctx.progress())?;
+        let written = metadata_file(
+            &args.input,
+            args.output.as_deref(),
+            &metadata,
+            &ctx.token,
+            &ctx.progress(),
+        )?;
         ctx.finish_progress();
         let doc = load_document(&written)?;
         (get_metadata(&doc), Some(written))
@@ -966,7 +997,10 @@ fn run_metadata(args: MetadataArgs, ctx: &Ctx) -> CliResult<i32> {
     if ctx.json {
         let mut entry = serde_json::to_value(&shown).unwrap_or(serde_json::Value::Null);
         if let (serde_json::Value::Object(map), Some(written)) = (&mut entry, &written_path) {
-            map.insert("output".to_owned(), serde_json::Value::String(written.display().to_string()));
+            map.insert(
+                "output".to_owned(),
+                serde_json::Value::String(written.display().to_string()),
+            );
         }
         print_json(&entry);
     } else {
@@ -1006,7 +1040,13 @@ fn run_fill_form(args: FillFormArgs, ctx: &Ctx) -> CliResult<i32> {
         }
     }
     let count = pairs.len();
-    let written = fill_form_file(&args.input, args.output.as_deref(), &pairs, &ctx.token, &ctx.progress())?;
+    let written = fill_form_file(
+        &args.input,
+        args.output.as_deref(),
+        &pairs,
+        &ctx.token,
+        &ctx.progress(),
+    )?;
     ctx.finish_progress();
     if ctx.json {
         print_json(&serde_json::json!({
@@ -1034,7 +1074,14 @@ fn run_sign(args: SignArgs, ctx: &Ctx) -> CliResult<i32> {
         opacity: 1.0,
         pages: args.pages,
     };
-    let written = add_image_stamp_file(&args.input, args.output.as_deref(), &png_bytes, &options, &ctx.token, &ctx.progress())?;
+    let written = add_image_stamp_file(
+        &args.input,
+        args.output.as_deref(),
+        &png_bytes,
+        &options,
+        &ctx.token,
+        &ctx.progress(),
+    )?;
     ctx.finish_progress();
     if ctx.json {
         print_json(&serde_json::json!({
@@ -1056,7 +1103,14 @@ fn run_rotate(args: RotateArgs, ctx: &Ctx) -> CliResult<i32> {
         }
         None => Vec::new(),
     };
-    let written = rotate_file(&args.input, args.output.as_deref(), &pages, args.degrees, &ctx.token, &ctx.progress())?;
+    let written = rotate_file(
+        &args.input,
+        args.output.as_deref(),
+        &pages,
+        args.degrees,
+        &ctx.token,
+        &ctx.progress(),
+    )?;
     ctx.finish_progress();
     if ctx.json {
         print_json(&serde_json::json!({
