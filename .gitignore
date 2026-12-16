@@ -1,6 +1,7 @@
 /target
 desktop/src-tauri/target/
 desktop/src-tauri/gen/
+.astro/
 **/*.rs.bk
 node_modules/
 dist/

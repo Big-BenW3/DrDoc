@@ -1,0 +1,49 @@
+@import "@fontsource/baloo-2/600.css";
+@import "@fontsource/baloo-2/700.css";
+@import "@fontsource/baloo-2/800.css";
+
+:root {
+  --sl-color-accent-low: #fdece4;
+  --sl-color-accent: #e85a17;
+  --sl-color-accent-high: #9a3a0c;
+  --sl-color-white: #1d1d1f;
+  --sl-color-gray-1: #333336;
+  --sl-color-gray-2: #55555c;
+  --sl-color-gray-3: #74747c;
+  --sl-color-gray-4: #a1a1a8;
+  --sl-color-gray-5: #d2d2d7;
+  --sl-color-gray-6: #ececf0;
+  --sl-color-black: #f5f5f7;
+  --sl-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+}
+
+:root[data-theme="dark"] {
+  --sl-color-accent-low: #3a1c0d;
+  --sl-color-accent: #ff7a3c;
+  --sl-color-accent-high: #ffb291;
+  --sl-color-white: #f5f5f7;
+  --sl-color-gray-1: #e8e8ed;
+  --sl-color-gray-2: #d2d2d7;
+  --sl-color-gray-3: #a1a1a8;
+  --sl-color-gray-4: #7a7a82;
+  --sl-color-gray-5: #4a4a52;
+  --sl-color-gray-6: #2b2b31;
+  --sl-color-black: #16161a;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Baloo 2", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.site-title {
+  font-family: "Baloo 2", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+}
+
+::selection {
+  background: #e85a17;
+  color: #ffffff;
+}
