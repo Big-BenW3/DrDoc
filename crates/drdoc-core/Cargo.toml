@@ -12,7 +12,6 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 tempfile = "3"
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
 
 [dev-dependencies]
 lopdf = { version = "0.48", features = ["embed_image"] }

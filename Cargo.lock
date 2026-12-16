@@ -521,7 +521,6 @@ dependencies = [
  "image",
  "lopdf",
  "serde",
- "serde_json",
  "tempfile",
  "thiserror",
 ]
