@@ -1,0 +1,23 @@
+[package]
+name = "drdoc-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "drdoc command-line tool: offline PDF compression, merge, split, watermark, images-to-PDF"
+
+[[bin]]
+name = "drdoc"
+path = "src/main.rs"
+
+[dependencies]
+drdoc-core = { path = "../drdoc-core" }
+clap = { version = "4", features = ["derive"] }
+serde_json = "1"
+ctrlc = "3"
+
+[dev-dependencies]
+drdoc-core = { path = "../drdoc-core" }
+lopdf = { version = "0.48", features = ["embed_image"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+serde_json = "1"
