@@ -124,10 +124,11 @@ Design tokens and motion rules live in `DESIGN.md`.
 
 - Steps 1 to 4 complete: core engine, CLI, desktop app with eleven tools,
   and the landing page plus documentation portal in `website/`.
-- Step 5 (in progress): hardening suites for hostile inputs are in place and
-  the CLI now covers every editing tool. Remaining: packaging (Tauri
-  installers for Windows, macOS and Linux, plus standalone CLI binaries
-  for release).
+- Step 5 (in progress): hardening suites and full CLI parity are in place,
+  the release CLI binary builds cleanly, and the CI release workflow
+  (`.github/workflows/release.yml`) produces installers and binaries on
+  tags. Remaining: signed and notarized public releases, the production
+  site domain, and optional PDFium page thumbnails.
 - Raster page thumbnails via a dedicated `drdoc-render` crate (PDFium) are
   planned after the core flows; page cards currently show real extracted
   page text and dimensions.
