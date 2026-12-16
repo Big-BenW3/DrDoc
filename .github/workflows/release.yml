@@ -55,13 +55,25 @@ jobs:
           npm run build
 
   build:
-    name: Build (${{ matrix.os }})
+    name: Build (${{ matrix.label }})
     needs: test
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        include:
+          - os: windows-latest
+            label: windows
+            target: x86_64-pc-windows-msvc
+            artifact: windows-x64
+          - os: macos-latest
+            label: macos-universal
+            target: universal-apple-darwin
+            artifact: macos-universal
+          - os: ubuntu-latest
+            label: linux
+            target: x86_64-unknown-linux-gnu
+            artifact: linux-x64
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -76,32 +88,69 @@ jobs:
           cache: npm
           cache-dependency-path: desktop/package-lock.json
       - name: Build release CLI binary
-        run: cargo build --release -p drdoc-cli
+        shell: bash
+        run: |
+          if [ "${{ matrix.target }}" = "universal-apple-darwin" ]; then
+            rustup target add aarch64-apple-darwin x86_64-apple-darwin
+            cargo build --release -p drdoc-cli --target aarch64-apple-darwin
+            cargo build --release -p drdoc-cli --target x86_64-apple-darwin
+            lipo -create -output target/release/drdoc target/aarch64-apple-darwin/release/drdoc target/x86_64-apple-darwin/release/drdoc
+          else
+            cargo build --release -p drdoc-cli --target ${{ matrix.target }}
+          fi
       - name: Stage CLI binary with checksum
         shell: bash
         run: |
           mkdir -p dist-cli
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            cp target/release/drdoc.exe "dist-cli/drdoc-${{ matrix.os }}-x64.exe"
-            cd dist-cli && sha256sum drdoc-*.exe > "drdoc-$RUNNER_OS-SHA256SUMS.txt"
+          if [ "${{ matrix.target }}" = "universal-apple-darwin" ]; then
+            cp target/release/drdoc "dist-cli/drdoc-${{ matrix.artifact }}"
+          elif [ "$RUNNER_OS" = "Windows" ]; then
+            cp "target/${{ matrix.target }}/release/drdoc.exe" "dist-cli/drdoc-${{ matrix.artifact }}.exe"
           else
-            cp target/release/drdoc "dist-cli/drdoc-${{ matrix.os }}-x64"
-            cd dist-cli && shasum -a 256 drdoc-* > "drdoc-$RUNNER_OS-SHA256SUMS.txt"
+            cp "target/${{ matrix.target }}/release/drdoc" "dist-cli/drdoc-${{ matrix.artifact }}"
           fi
+          cd dist-cli && sha256sum drdoc-* > "drdoc-$RUNNER_OS-SHA256SUMS.txt"
       - name: Upload CLI binary
         uses: actions/upload-artifact@v4
         with:
-          name: drdoc-cli-${{ matrix.os }}
+          name: drdoc-cli-${{ matrix.label }}
           path: dist-cli/*
       - name: Install frontend dependencies
         working-directory: desktop
         run: npm ci
       - name: Build desktop installers
-        run: npm --prefix desktop run tauri build
+        run: npm --prefix desktop run tauri build -- --target ${{ matrix.target }}
+        env:
+          # Optional signing: set these repository secrets to enable signing
+          # and notarization. Without them the build falls back to ad-hoc
+          # (macOS) and unsigned (Windows) binaries.
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Sign Windows binaries when a certificate is configured
+        if: runner.os == 'Windows' && secrets.WINDOWS_CERTIFICATE_THUMBPRINT != ''
+        shell: pwsh
+        run: |
+          $signtool = Get-Command signtool -ErrorAction SilentlyContinue
+          if (-not $signtool) { Write-Warning "signtool not found on PATH; skipping Authenticode signing"; exit 0 }
+          $files = @()
+          $files += Get-ChildItem dist-cli -Filter *.exe -ErrorAction SilentlyContinue
+          $files += Get-ChildItem desktop/src-tauri/target/release/bundle -Recurse -Include *.exe,*.msi -ErrorAction SilentlyContinue
+          foreach ($f in $files) {
+            & signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /sha1 ${{ secrets.WINDOWS_CERTIFICATE_THUMBPRINT }} $f.FullName
+            if ($LASTEXITCODE -ne 0) { throw "signing failed for $($f.FullName)" }
+          }
+      - name: Staple macOS DMG when notarized
+        if: runner.os == 'macOS' && secrets.APPLE_ID != ''
+        shell: bash
+        run: |
+          DMG=$(find desktop/src-tauri/target/release/bundle -name '*.dmg' | head -1)
+          if [ -n "$DMG" ]; then xcrun stapler staple "$DMG" || true; fi
       - name: Upload desktop installers
         uses: actions/upload-artifact@v4
         with:
-          name: drdoc-installers-${{ matrix.os }}
+          name: drdoc-installers-${{ matrix.label }}
           path: desktop/src-tauri/target/release/bundle/**
       - name: Publish draft GitHub release
         if: startsWith(github.ref, 'refs/tags/')
