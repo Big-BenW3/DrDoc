@@ -25,11 +25,17 @@ fn text_pdf(text: &str) -> Vec<u8> {
     let content = Content {
         operations: vec![
             Operation::new("BT", vec![]),
-            Operation::new("Tf", vec![Object::Name(b"F1".to_vec()), Object::Integer(18)]),
+            Operation::new(
+                "Tf",
+                vec![Object::Name(b"F1".to_vec()), Object::Integer(18)],
+            ),
             Operation::new("Td", vec![Object::Real(80.0), Object::Real(400.0)]),
             Operation::new(
                 "Tj",
-                vec![Object::String(text.as_bytes().to_vec(), lopdf::StringFormat::Literal)],
+                vec![Object::String(
+                    text.as_bytes().to_vec(),
+                    lopdf::StringFormat::Literal,
+                )],
             ),
             Operation::new("ET", vec![]),
         ],
@@ -44,7 +50,15 @@ fn text_pdf(text: &str) -> Vec<u8> {
     let mut page = Dictionary::new();
     page.set("Type", Object::Name(b"Page".to_vec()));
     page.set("Parent", Object::Reference(pages_id));
-    page.set("MediaBox", Object::Array(vec![Object::Integer(0), Object::Integer(0), Object::Integer(612), Object::Integer(792)]));
+    page.set(
+        "MediaBox",
+        Object::Array(vec![
+            Object::Integer(0),
+            Object::Integer(0),
+            Object::Integer(612),
+            Object::Integer(792),
+        ]),
+    );
     page.set("Contents", Object::Reference(content_id));
     page.set("Resources", Object::Dictionary(resources));
     let page_id = doc.add_object(Object::Dictionary(page));
@@ -146,13 +160,21 @@ fn unicode_metadata_round_trips() {
 #[test]
 fn redaction_with_no_match_is_a_clean_noop() {
     let doc = load_document_mem(&text_pdf("Nothing to hide here")).unwrap();
-    let options = RedactionOptions { search_text: "absent-string".to_owned(), pages: None };
+    let options = RedactionOptions {
+        search_text: "absent-string".to_owned(),
+        pages: None,
+    };
     let (mut out, report) = redact_text_document(&doc, &options, &token(), &NoopProgress).unwrap();
     assert_eq!(report.replacements, 0);
     assert_eq!(report.pages_affected, 0);
     let bytes = serialize_document(&mut out).unwrap();
     let reloaded = load_document_mem(&bytes).unwrap();
-    assert!(reloaded.extract_text(&[1]).unwrap().contains("Nothing to hide"));
+    assert!(
+        reloaded
+            .extract_text(&[1])
+            .unwrap()
+            .contains("Nothing to hide")
+    );
 }
 
 #[test]
@@ -174,8 +196,14 @@ fn invalid_stamp_inputs_error_clearly() {
     let options = ImageStampOptions::default();
     let err = add_image_stamp_document(&doc, b"not an image", &options, &token(), &NoopProgress)
         .expect_err("garbage stamp bytes must be rejected");
-    assert!(matches!(err, drdoc_core::DrDocError::InvalidInput(_)), "{err:?}");
-    let bad_width = ImageStampOptions { width_pt: -5.0, ..Default::default() };
+    assert!(
+        matches!(err, drdoc_core::DrDocError::InvalidInput(_)),
+        "{err:?}"
+    );
+    let bad_width = ImageStampOptions {
+        width_pt: -5.0,
+        ..Default::default()
+    };
     let png = {
         let mut buf = Cursor::new(Vec::new());
         image::DynamicImage::ImageRgba8(image::RgbaImage::new(4, 4))
@@ -189,9 +217,19 @@ fn invalid_stamp_inputs_error_clearly() {
 #[test]
 fn crop_everything_is_rejected() {
     let doc = load_document_mem(&text_pdf("Hello")).unwrap();
-    let crop = PageCrop { left: 400.0, bottom: 0.0, right: 400.0, top: 0.0 };
+    let crop = PageCrop {
+        left: 400.0,
+        bottom: 0.0,
+        right: 400.0,
+        top: 0.0,
+    };
     assert!(crop_document(&doc, None, &crop, &token(), &NoopProgress).is_err());
-    let negative = PageCrop { left: -1.0, bottom: 0.0, right: 0.0, top: 0.0 };
+    let negative = PageCrop {
+        left: -1.0,
+        bottom: 0.0,
+        right: 0.0,
+        top: 0.0,
+    };
     assert!(crop_document(&doc, None, &negative, &token(), &NoopProgress).is_err());
 }
 
@@ -207,13 +245,26 @@ fn many_page_document_survives_full_pipeline() {
     let mut kids = Vec::new();
     for i in 1..=40u32 {
         let body = format!("Page {i} body text that compresses well when repeated");
-        let content = Content { operations: vec![
-            Operation::new("BT", vec![]),
-            Operation::new("Tf", vec![Object::Name(b"F1".to_vec()), Object::Integer(14)]),
-            Operation::new("Td", vec![Object::Real(72.0), Object::Real(720.0)]),
-            Operation::new("Tj", vec![Object::String(body.into_bytes(), lopdf::StringFormat::Literal)]),
-            Operation::new("ET", vec![]),
-        ] }.encode().unwrap();
+        let content = Content {
+            operations: vec![
+                Operation::new("BT", vec![]),
+                Operation::new(
+                    "Tf",
+                    vec![Object::Name(b"F1".to_vec()), Object::Integer(14)],
+                ),
+                Operation::new("Td", vec![Object::Real(72.0), Object::Real(720.0)]),
+                Operation::new(
+                    "Tj",
+                    vec![Object::String(
+                        body.into_bytes(),
+                        lopdf::StringFormat::Literal,
+                    )],
+                ),
+                Operation::new("ET", vec![]),
+            ],
+        }
+        .encode()
+        .unwrap();
         let content_id = doc.add_object(Object::Stream(Stream::new(Dictionary::new(), content)));
         let mut fonts = Dictionary::new();
         fonts.set("F1", Object::Reference(font_id));
@@ -222,14 +273,25 @@ fn many_page_document_survives_full_pipeline() {
         let mut page = Dictionary::new();
         page.set("Type", Object::Name(b"Page".to_vec()));
         page.set("Parent", Object::Reference(pages_id));
-        page.set("MediaBox", Object::Array(vec![Object::Integer(0), Object::Integer(0), Object::Integer(612), Object::Integer(792)]));
+        page.set(
+            "MediaBox",
+            Object::Array(vec![
+                Object::Integer(0),
+                Object::Integer(0),
+                Object::Integer(612),
+                Object::Integer(792),
+            ]),
+        );
         page.set("Contents", Object::Reference(content_id));
         page.set("Resources", Object::Dictionary(resources));
         kids.push(doc.add_object(Object::Dictionary(page)));
     }
     let mut pages = Dictionary::new();
     pages.set("Type", Object::Name(b"Pages".to_vec()));
-    pages.set("Kids", Object::Array(kids.iter().map(|id| Object::Reference(*id)).collect()));
+    pages.set(
+        "Kids",
+        Object::Array(kids.iter().map(|id| Object::Reference(*id)).collect()),
+    );
     pages.set("Count", Object::Integer(40));
     doc.objects.insert(pages_id, Object::Dictionary(pages));
     let mut catalog = Dictionary::new();
@@ -241,7 +303,8 @@ fn many_page_document_survives_full_pipeline() {
     doc.save_modern(&mut cursor).unwrap();
     let bytes = cursor.into_inner();
 
-    let (compressed, report) = compress_bytes(&bytes, CompressionPreset::Balanced, &token(), &NoopProgress).unwrap();
+    let (compressed, report) =
+        compress_bytes(&bytes, CompressionPreset::Balanced, &token(), &NoopProgress).unwrap();
     assert!(compressed.len() <= bytes.len());
     assert_eq!(report.pages, 40);
     let reloaded = load_document_mem(&compressed).unwrap();
