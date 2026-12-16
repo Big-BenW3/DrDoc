@@ -1,0 +1,11 @@
+/target
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+**/*.rs.bk
+node_modules/
+dist/
+*.tmp
+.drdoc-*
+.DS_Store
+.idea/
+.vscode/
