@@ -124,11 +124,12 @@ Design tokens and motion rules live in `DESIGN.md`.
 
 - Steps 1 to 4 complete: core engine, CLI, desktop app with eleven tools,
   and the landing page plus documentation portal in `website/`.
-- Step 5 (in progress): hardening suites and full CLI parity are in place,
-  the release CLI binary builds cleanly, and the CI release workflow
-  (`.github/workflows/release.yml`) produces installers and binaries on
-  tags. Remaining: signed and notarized public releases, the production
-  site domain, and optional PDFium page thumbnails.
+- Step 5 (in progress): hardening suites, full CLI parity, a published
+  v0.1.0 release (desktop installers plus CLI binaries for Windows, macOS
+  and Linux), a universal macOS build in CI, secret-gated signing and
+  notarization, and the site deployed on GitHub Pages. Remaining: add
+  signing certificates as CI secrets, move the site to a custom domain,
+  and optional PDFium page thumbnails.
 - Raster page thumbnails via a dedicated `drdoc-render` crate (PDFium) are
   planned after the core flows; page cards currently show real extracted
   page text and dimensions.

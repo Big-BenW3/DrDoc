@@ -77,6 +77,25 @@ do not commit binary PDF blobs.
    in the welcome grid and guided tour copy.
 5. Update this documentation and the README tool list.
 
+## Signing and releases
+
+Releases are cut by pushing a version tag such as `v0.1.0`. The release
+workflow tests on all three operating systems, builds the CLI (universal
+binary on macOS) and the desktop installers, and drafts a GitHub release
+with per-OS checksum files. Review the draft assets, then publish it.
+
+Signing is optional and secret-driven. Without secrets, macOS builds are
+ad-hoc signed and Windows builds are unsigned:
+
+- **Windows:** set `WINDOWS_CERTIFICATE_THUMBPRINT` to the thumbprint of an
+  Authenticode certificate (Azure Trusted Signing or a purchased OV/EV
+  certificate). The workflow signs the CLI and installer binaries with
+  `signtool` plus a timestamp when the secret is present.
+- **macOS:** set `APPLE_SIGNING_IDENTITY` (Developer ID Application),
+  `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password) and
+  `APPLE_TEAM_ID`. Tauri signs and notarizes during the build, and the
+  workflow staples the DMG afterwards.
+
 ## License
 
 DrDoc is dual-licensed under MIT or Apache-2.0, at your option.
