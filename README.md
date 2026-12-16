@@ -110,7 +110,7 @@ crates/
 desktop/        Tauri v2 app. React and TypeScript UI over Rust commands
                 in desktop/src-tauri that wrap drdoc-core, with progress
                 events and one shared cancellation token.
-website/        Landing page and documentation site (planned, Step 4).
+website/        Astro plus Starlight landing page and documentation portal.
 ```
 
 Contributor rules (offline by default, non-destructive writes, zero-leftover
@@ -119,10 +119,9 @@ Design tokens and motion rules live in `DESIGN.md`.
 
 ## Status and roadmap
 
-- Steps 1 to 3 complete: core engine, CLI, and desktop app with eleven tools.
-- Step 4 (next): the `website/` landing page and documentation portal
-  (Astro plus Starlight), with OS-aware downloads and full CLI references.
-- Step 5: hardening (large, scanned and corrupted file suites) and packaging
+- Steps 1 to 4 complete: core engine, CLI, desktop app with eleven tools,
+  and the landing page plus documentation portal in `website/`.
+- Step 5 (next): hardening (large, scanned and corrupted file suites) and packaging
   (Tauri installers for Windows, macOS and Linux, plus standalone CLI
   binaries for release).
 - Raster page thumbnails via a dedicated `drdoc-render` crate (PDFium) are

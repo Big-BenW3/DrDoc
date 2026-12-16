@@ -32,7 +32,8 @@ DrDoc is an open-source, 100% offline PDF & document studio (Tauri v2 desktop,
   `desktop/src-tauri/` wrap `drdoc-core` (progress events, one shared
   cancellation token, startup temp sweep). Page cards show real extracted
   page text; PDFium thumbnail rendering is a later `drdoc-render` crate.
-- `website/` — Astro + Starlight landing/docs site (Step 4).
+- `website/` — Astro + Starlight landing page and docs. Download cards point
+  to source builds until Step 5 packaging ships signed installers.
 
 PDFium/raster rendering belongs in a future `crates/drdoc-render/` crate behind
 the `render` feature — keep `drdoc-core` and `drdoc-cli` free of C++ link deps.
