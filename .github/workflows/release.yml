@@ -129,7 +129,9 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       - name: Sign Windows binaries when a certificate is configured
-        if: runner.os == 'Windows' && secrets.WINDOWS_CERTIFICATE_THUMBPRINT != ''
+        if: runner.os == 'Windows' && env.WINDOWS_CERTIFICATE_THUMBPRINT != ''
+        env:
+          WINDOWS_CERTIFICATE_THUMBPRINT: ${{ secrets.WINDOWS_CERTIFICATE_THUMBPRINT }}
         shell: pwsh
         run: |
           $signtool = Get-Command signtool -ErrorAction SilentlyContinue
@@ -138,11 +140,13 @@ jobs:
           $files += Get-ChildItem dist-cli -Filter *.exe -ErrorAction SilentlyContinue
           $files += Get-ChildItem desktop/src-tauri/target/release/bundle -Recurse -Include *.exe,*.msi -ErrorAction SilentlyContinue
           foreach ($f in $files) {
-            & signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /sha1 ${{ secrets.WINDOWS_CERTIFICATE_THUMBPRINT }} $f.FullName
+            & signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /sha1 $env:WINDOWS_CERTIFICATE_THUMBPRINT $f.FullName
             if ($LASTEXITCODE -ne 0) { throw "signing failed for $($f.FullName)" }
           }
       - name: Staple macOS DMG when notarized
-        if: runner.os == 'macOS' && secrets.APPLE_ID != ''
+        if: runner.os == 'macOS' && env.APPLE_ID != ''
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
         shell: bash
         run: |
           DMG=$(find desktop/src-tauri/target/release/bundle -name '*.dmg' | head -1)
