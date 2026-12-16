@@ -4,8 +4,10 @@ description: Install or build DrDoc, take the first-run tour, and run your first
 ---
 
 DrDoc is a private offline PDF and document studio for Windows, macOS and
-Linux. This page gets you running from source today; signed installers for
-all three platforms arrive with the first public release.
+Linux. Grab the [v0.1.0 installers and CLI binaries](https://github.com/Big-BenW3/DrDoc/releases/tag/v0.1.0)
+(Windows setup or MSI, macOS Apple Silicon DMG, Linux AppImage or .deb,
+plus standalone CLI binaries with SHA256 checksums), or build from source
+below. Builds are currently unsigned, so your OS may warn on first launch.
 
 ## Build from source
 

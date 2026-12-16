@@ -4,11 +4,14 @@ import "@fontsource/baloo-2/700.css";
 import "@fontsource/baloo-2/800.css";
 import "../styles/landing.css";
 
+const base = import.meta.env.BASE_URL;
+const rel = "https://github.com/Big-BenW3/DrDoc/releases/download/v0.1.0/";
+
 
 const shots = [
-  { src: "/screenshots/welcome.png", alt: "DrDoc welcome screen with all tools", caption: "A calm welcome screen with a guided tour of every tool." },
-  { src: "/screenshots/organize-pages.png", alt: "Organize Pages screen with page cards", caption: "Rearrange, turn and remove pages with real page previews." },
-  { src: "/screenshots/sign-pad.png", alt: "Sign PDF screen with drawing pad and placement preview", caption: "Draw a signature, place it, and save the signed copy." },
+  { src: base + "screenshots/welcome.png", alt: "DrDoc welcome screen with all tools", caption: "A calm welcome screen with a guided tour of every tool." },
+  { src: base + "screenshots/organize-pages.png", alt: "Organize Pages screen with page cards", caption: "Rearrange, turn and remove pages with real page previews." },
+  { src: base + "screenshots/sign-pad.png", alt: "Sign PDF screen with drawing pad and placement preview", caption: "Draw a signature, place it, and save the signed copy." },
 ];
 ---
 
@@ -18,21 +21,22 @@ const shots = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="DrDoc is your private offline PDF and document studio. Compress, merge, split, organize, sign and fill PDFs on your own machine." />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" type="image/svg+xml" href={`${base}logo.svg`} />
     <title>DrDoc: your private offline PDF studio</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="nav">
       <a class="brand" href="/" aria-label="DrDoc home">
-        <img src="/logo.svg" alt="DrDoc logo" />
+        <img src={`${base}logo.svg`} alt="DrDoc logo" />
         <span>DrDoc</span>
       </a>
       <nav aria-label="Main">
         <a href="#tools">Tools</a>
         <a href="#cli">CLI</a>
+        <a href="#downloads">Download</a>
         <a href="#faq">FAQ</a>
-        <a class="nav-cta" href="/getting-started/">Read the docs</a>
+        <a class="nav-cta" href={`${base}getting-started/`}>Read the docs</a>
       </nav>
     </header>
 
@@ -42,8 +46,8 @@ const shots = [
           <h1>Your PDFs, <span class="accent">smaller</span> and safer.</h1>
           <p class="sub">DrDoc compresses, merges, splits, organizes, signs and fills PDFs right on your machine. No uploads. No accounts. No limits.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#tools">Explore the tools</a>
-            <a class="btn btn-ghost" href="/getting-started/">Get started</a>
+            <a class="btn btn-primary" href="#downloads">Download free</a>
+            <a class="btn btn-ghost" href={`${base}getting-started/`}>Get started</a>
           </div>
           <p class="hero-note">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
@@ -51,7 +55,7 @@ const shots = [
           </p>
         </div>
         <div class="hero-shot">
-          <img src="/screenshots/compress-result.png" alt="DrDoc compression result showing a 72 percent saving" />
+          <img src={`${base}screenshots/compress-result.png`} alt="DrDoc compression result showing a 72 percent saving" />
           <div class="float-chip" aria-hidden="true">
             <strong>72%</strong>
             <span>smaller</span>
@@ -173,7 +177,7 @@ const shots = [
             <li>Exit codes: 0 success, 1 failure, 130 cancelled</li>
             <li>Ctrl-C cancels safely, with no partial files</li>
           </ul>
-          <a class="btn btn-ghost" href="/cli-reference/">Read the CLI reference</a>
+          <a class="btn btn-ghost" href={`${base}cli-reference/`}>Read the CLI reference</a>
         </div>
         <div class="terminal" aria-label="Example terminal session">
           <div class="terminal-bar" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -195,6 +199,32 @@ const shots = [
               <figcaption>{shot.caption}</figcaption>
             </figure>
           ))}
+        </div>
+      </section>
+
+      <section id="downloads" class="section">
+        <p class="section-eyebrow">Downloads</p>
+        <h2>Take DrDoc with you</h2>
+        <p class="section-sub">v0.1.0 installers and CLI binaries for Windows, macOS and Linux, with SHA256 checksums. Builds are unsigned for now, so your system may warn on first launch.</p>
+        <div class="os-grid">
+          <article class="os-card">
+            <h3>Windows</h3>
+            <p>Installer for Windows 10 and 11 (x64), plus the standalone CLI.</p>
+            <a class="btn btn-primary" href={`${rel}DrDoc_0.1.0_x64-setup.exe`}>Download for Windows</a>
+            <p class="os-links"><a href={`${rel}DrDoc_0.1.0_x64_en-US.msi`}>MSI installer</a><a href={`${rel}drdoc-windows-latest-x64.exe`}>CLI binary</a></p>
+          </article>
+          <article class="os-card">
+            <h3>macOS</h3>
+            <p>Installer for Apple Silicon Macs, plus the standalone CLI.</p>
+            <a class="btn btn-primary" href={`${rel}DrDoc_0.1.0_aarch64.dmg`}>Download for macOS</a>
+            <p class="os-links"><a href={`${rel}drdoc-macos-arm64`}>CLI binary (Apple Silicon)</a></p>
+          </article>
+          <article class="os-card">
+            <h3>Linux</h3>
+            <p>AppImage for any modern distro, plus the .deb package and CLI.</p>
+            <a class="btn btn-primary" href={`${rel}DrDoc_0.1.0_amd64.AppImage`}>Download for Linux</a>
+            <p class="os-links"><a href={`${rel}DrDoc_0.1.0_amd64.deb`}>.deb package</a><a href={`${rel}drdoc-ubuntu-latest-x64`}>CLI binary</a></p>
+          </article>
         </div>
       </section>
 
@@ -233,23 +263,23 @@ const shots = [
         <h2>Your documents belong on your machine.</h2>
         <p>Start with the guide, take the two-minute tour inside the app, and shrink your first file.</p>
         <div class="hero-actions">
-          <a class="btn btn-light" href="/getting-started/">Read the guide</a>
-          <a class="btn btn-outline-light" href="/cli-reference/">CLI reference</a>
+          <a class="btn btn-light" href={`${base}getting-started/`}>Read the guide</a>
+          <a class="btn btn-outline-light" href={`${base}cli-reference/`}>CLI reference</a>
         </div>
       </section>
     </main>
 
     <footer class="footer">
       <div class="footer-brand">
-        <img src="/logo.svg" alt="" />
+        <img src={`${base}logo.svg`} alt="" />
         <span>DrDoc</span>
       </div>
       <nav aria-label="Documentation">
-        <a href="/getting-started/">Getting started</a>
-        <a href="/user-guide/">User guide</a>
-        <a href="/cli-reference/">CLI reference</a>
-        <a href="/privacy/">Privacy</a>
-        <a href="/contributing/">Contributing</a>
+        <a href={`${base}getting-started/`}>Getting started</a>
+        <a href={`${base}user-guide/`}>User guide</a>
+        <a href={`${base}cli-reference/`}>CLI reference</a>
+        <a href={`${base}privacy/`}>Privacy</a>
+        <a href={`${base}contributing/`}>Contributing</a>
       </nav>
       <p>Open source under MIT or Apache-2.0.</p>
     </footer>

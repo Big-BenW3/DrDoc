@@ -2,9 +2,10 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  // Placeholder origin for canonical URLs and the sitemap. Replace with the
-  // real domain when the site is deployed.
-  site: "https://drdoc.example",
+  // Canonical origin for URLs and the sitemap. The custom domain replaces
+  // this GitHub Pages URL once one is registered.
+  site: "https://big-benw3.github.io/DrDoc",
+  base: process.env.ASTRO_BASE ?? "/",
   integrations: [
     starlight({
       title: "DrDoc Docs",
