@@ -83,10 +83,10 @@ jobs:
           mkdir -p dist-cli
           if [ "$RUNNER_OS" = "Windows" ]; then
             cp target/release/drdoc.exe "dist-cli/drdoc-${{ matrix.os }}-x64.exe"
-            cd dist-cli && sha256sum drdoc-*.exe > SHA256SUMS.txt
+            cd dist-cli && sha256sum drdoc-*.exe > "drdoc-$RUNNER_OS-SHA256SUMS.txt"
           else
             cp target/release/drdoc "dist-cli/drdoc-${{ matrix.os }}-x64"
-            cd dist-cli && shasum -a 256 drdoc-* > SHA256SUMS.txt
+            cd dist-cli && shasum -a 256 drdoc-* > "drdoc-$RUNNER_OS-SHA256SUMS.txt"
           fi
       - name: Upload CLI binary
         uses: actions/upload-artifact@v4
